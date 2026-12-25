@@ -1,0 +1,52 @@
+# Downloads the released files as a visitor would, compares the checksums and starts the program
+# on a machine that never had it. It installs no driver and changes no setting.
+name: install-check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download, compare, start
+        shell: powershell
+        env:
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $dir = Join-Path $env:RUNNER_TEMP 'gt'
+          New-Item -ItemType Directory $dir | Out-Null
+          Set-Location $dir
+          # No token: this must work for anyone.
+          foreach ($f in 'GameTuner.exe', 'GameTuner.zip', 'SHA256SUMS.txt') {
+            Invoke-WebRequest -UseBasicParsing "https://github.com/$env:REPO/releases/latest/download/$f" -OutFile $f
+          }
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$env:REPO/$env:BRANCH/README.md" -OutFile README.md
+          $readme = Get-Content README.md -Raw
+          $sums = @(Get-Content SHA256SUMS.txt | Where-Object { $_.Trim() })
+          if ($sums.Count -ne 2) { throw 'SHA256SUMS.txt must have two lines' }
+          foreach ($line in $sums) {
+            $want, $name = $line -split '\s+', 2
+            $got = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($got -ne $want) { throw "$name differs from SHA256SUMS.txt: $got" }
+            if (-not $readme.Contains($got)) { throw "README does not hold the checksum of $name" }
+            "OK $name $got"
+          }
+          Expand-Archive GameTuner.zip -DestinationPath zip
+          if ((Get-FileHash zip\GameTuner.exe).Hash -ne (Get-FileHash GameTuner.exe).Hash) { throw 'the exe in the zip differs' }
+          $p = Start-Process -FilePath (Join-Path $dir 'zip\GameTuner.exe') -PassThru
+          $title = ''
+          for ($i = 0; $i -lt 60 -and $title -notlike '*GameTuner*'; $i++) {
+            Start-Sleep -Seconds 1
+            if ($p.HasExited) { throw "GameTuner ended by itself, code $($p.ExitCode)" }
+            $p.Refresh(); $title = $p.MainWindowTitle
+          }
+          if ($title -notlike '* - GameTuner') { throw "no main window, title: '$title'" }
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { throw 'GameTuner closed during its first check of the PC' }
+          "OK window: $title"
+          Stop-Process -Id $p.Id -Force

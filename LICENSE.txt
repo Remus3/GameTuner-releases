@@ -1,0 +1,32 @@
+GameTuner Freeware Licence, version 1
+Copyright (c) 2026 GameTuner
+
+"The program" means GameTuner.exe, the GameTuner.zip that holds it, and the README.txt in that
+zip, as published by the author.
+
+1. Use. You may use the program free of charge, for any purpose, on any number of PCs.
+
+2. Sharing. You may copy the program and pass it on, as long as you
+   - do not change its files,
+   - do not charge for it, and
+   - do not say or suggest that you made it or that the author endorses you.
+   Please pass on this licence, or a link to the page you got the program from, with it.
+
+3. Not included. The source code is not published, and this licence gives no right to
+   it. You may not publish a changed version of the program. Rights that the law gives
+   you and that cannot be taken away by a licence stay yours.
+
+4. Your settings are yours. This licence puts no limits on the game settings files, backups and
+   reports that the program writes on your PC.
+
+5. No warranty. The program is provided "as is", without warranty of any kind, express or
+   implied, including the warranties of merchantability, fitness for a particular purpose and
+   non-infringement. You use it at your own risk.
+
+6. Liability. As far as the law allows, the author is not liable for any claim, damage or loss
+   that comes from the program or its use, including lost data, a game account measure, or a
+   fault in hardware, a driver or Windows.
+
+7. Other people's work. Games, drivers and other products that the program works with belong to
+   their owners and have their own licences. This licence gives no rights to them, or to any name
+   or trademark.
